@@ -51,4 +51,7 @@ for i in range(3):
     img_back = cv2.idft(img_back)
     img[i] = cv2.magnitude(img_back[:,:,0],img_back[:,:,1])
 
-cv2.imwrite(args.output, img.transpose(1, 2, 0))
+out = img.transpose(1, 2, 0)
+out = np.clip(out, 0, 255)
+out = out.astype(np.uint8)
+cv2.imwrite(args.output, out)
