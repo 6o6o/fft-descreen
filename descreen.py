@@ -51,4 +51,12 @@ for i in range(3):
     img_back = cv2.idft(img_back)
     img[i] = cv2.magnitude(img_back[:,:,0],img_back[:,:,1])
 
-cv2.imwrite(args.output, img.transpose(1, 2, 0))
+# Encoders that cannot store float32 make OpenCV cast to 8-bit implicitly
+# (with a warning). Do that cast here, explicitly, with the same rounding and
+# clipping, so the output is unchanged. Float-capable formats (tif, exr, ...)
+# keep the float32 image as before.
+UINT8_ONLY_EXTS = ('.png', '.jpg', '.jpeg', '.bmp', '.webp')
+out = img.transpose(1, 2, 0)
+if args.output.lower().endswith(UINT8_ONLY_EXTS):
+    out = np.clip(np.rint(out), 0, 255).astype(np.uint8)
+cv2.imwrite(args.output, out)
